@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>粟可 - 美术学 · 前端开发 · AI应用开发者</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav id="navbar">
+        <div class="nav-content">
+            <a href="#about" class="nav-logo">粟可</a>
+            <button class="nav-toggle" aria-label="切换导航">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links">
+                <li><a href="#about">关于我</a></li>
+                <li><a href="#skills">技能栈</a></li>
+                <li><a href="#projects">项目经历</a></li>
+                <li><a href="#awards">获奖经历</a></li>
+                <li><a href="#education">教育背景</a></li>
+                <li><a href="#contact">联系方式</a></li>
+            </ul>
+            <button class="theme-toggle" aria-label="切换主题">
+                <span class="theme-icon">🌙</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="container">
+        <!-- 头部信息 -->
+        <header id="about" class="hero-section">
+            <div class="hero-badge">01</div>
+            <div class="hero-content">
+                <h1 class="hero-name">你好，我是粟可</h1>
+                <p class="hero-subtitle">美术学专业 <span class="hero-divider">·</span> 前端开发 <span class="hero-divider">·</span> AI应用开发者</p>
+                <p class="hero-description">
+                    专注于将美术审美与前端技术、AI应用深度融合，打造有温度的产品。
+                    从0到1独立完成项目，关注无障碍设计与科技向善。
+                </p>
+                <div class="hero-tags">
+                    <span class="hero-tag">健康科技</span>
+                    <span class="hero-tag">AI应用</span>
+                    <span class="hero-tag">无障碍设计</span>
+                    <span class="hero-tag">创意工具</span>
+                </div>
+                <div class="hero-contact">
+                    <span>📞 182-2979-1531</span>
+                    <span>📧 2868349407@qq.com</span>
+                </div>
+                <div class="hero-info">
+                    <span>🏫 长沙师范学院 美术与设计学院 · 大一</span>
+                    <span>📍 湖南长沙</span>
+                </div>
+                <div class="hero-links">
+                    <a href="https://github.com/suke" target="_blank" class="btn-primary">GitHub</a>
+                    <a href="mailto:2868349407@qq.com" class="btn-secondary">联系我</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- 个人简介 -->
+        <section class="section" id="intro">
+            <div class="section-badge">01</div>
+            <h2 class="section-title">👤 个人简介</h2>
+            <div class="card">
+                <p class="intro-text">
+                    长沙师范学院美术学专业大一学生，具备<strong>美术设计 + 前端开发 + AI应用</strong>的跨学科背景。
+                </p>
+                <p>
+                    通过B站自学前端技术，独立完成多个全栈项目，涵盖<strong>无障碍设计、RAG知识库、AI Agent</strong>等方向。
+                </p>
+                <p>
+                    擅长将美术审美融入技术产品，关注<strong>科技向善</strong>——致力于用技术手段解决真实人群（如老年人）的实际问题。具备项目从0到1的独立开发能力，以及持续迭代的产品意识。
+                </p>
+            </div>
+        </section>
+
+        <!-- 技能栈 -->
+        <section id="skills" class="section">
+            <div class="section-badge">02</div>
+            <h2 class="section-title">💻 技能栈</h2>
+            
+            <!-- 技能过滤标签 -->
+            <div class="skills-filter">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="frontend">前端开发</button>
+                <button class="filter-btn" data-filter="backend">后端 & AI</button>
+                <button class="filter-btn" data-filter="design">设计 & 产品</button>
+                <button class="filter-btn" data-filter="tools">工具 & 协作</button>
+            </div>
+
+            <div class="skills-grid">
+                <div class="skill-card" data-category="frontend">
+                    <div class="skill-icon">🎨</div>
+                    <h3>前端开发</h3>
+                    <div class="skill-tags">
+                        <span>HTML5</span>
+                        <span>CSS3</span>
+                        <span>JavaScript (ES6+)</span>
+                        <span>响应式布局</span>
+                        <span>无障碍开发（WCAG 2.1）</span>
+                        <span>Web Speech API</span>
+                    </div>
+                    <div class="skill-level">
+                        <div class="level-bar">
+                            <div class="level-fill" data-level="85"></div>
+                        </div>
+                        <span class="level-text">熟练掌握</span>
+                    </div>
+                </div>
+
+                <div class="skill-card" data-category="backend">
+                    <div class="skill-icon">🤖</div>
+                    <h3>后端 & AI</h3>
+                    <div class="skill-tags">
+                        <span>Python</span>
+                        <span>Flask</span>
+                        <span>RAG检索增强生成</span>
+                        <span>LLM应用开发</span>
+                        <span>AI Agent架构设计</span>
+                        <span>知识库构建</span>
+                    </div>
+                    <div class="skill-level">
+                        <div class="level-bar">
+                            <div class="level-fill" data-level="75"></div>
+                        </div>
+                        <span class="level-text">熟练掌握</span>
+                    </div>
+                </div>
+
+                <div class="skill-card" data-category="design">
+                    <div class="skill-icon">✨</div>
+                    <h3>设计 & 产品</h3>
+                    <div class="skill-tags">
+                        <span>美术专业基础</span>
+                        <span>UI视觉审美</span>
+                        <span>古风UI设计</span>
+                        <span>信息可视化</span>
+                        <span>Figma（学习中）</span>
+                    </div>
+                    <div class="skill-level">
+                        <div class="level-bar">
+                            <div class="level-fill" data-level="90"></div>
+                        </div>
+                        <span class="level-text">精通</span>
+                    </div>
+                </div>
+
+                <div class="skill-card" data-category="tools">
+                    <div class="skill-icon">🛠️</div>
+                    <h3>开发与协作工具</h3>
+                    <div class="skill-tags">
+                        <span>Git</span>
+                        <span>GitHub</span>
+                        <span>VS Code</span>
+                        <span>Python自动化脚本</span>
+                        <span>Obsidian知识管理</span>
+                        <span>Markdown</span>
+                    </div>
+                    <div class="skill-level">
+                        <div class="level-bar">
+                            <div class="level-fill" data-level="80"></div>
+                        </div>
+                        <span class="level-text">熟练掌握</span>
+                    </div>
+                </div>
+
+                <div class="skill-card" data-category="tools">
+                    <div class="skill-icon">📚</div>
+                    <h3>语言 & 证书</h3>
+                    <div class="skill-tags">
+                        <span>CET-A</span>
+                        <span>美术专业理论基础</span>
+                        <span>名画鉴赏能力</span>
+                    </div>
+                    <div class="skill-level">
+                        <div class="level-bar">
+                            <div class="level-fill" data-level="85"></div>
+                        </div>
+                        <span class="level-text">精通</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 项目经历 -->
+        <section id="projects" class="section">
+            <div class="section-badge">03</div>
+            <h2 class="section-title">🚀 项目经历</h2>
+            
+            <!-- 项目过滤标签 -->
+            <div class="projects-filter">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="health">健康科技</button>
+                <button class="filter-btn" data-filter="ai">AI应用</button>
+                <button class="filter-btn" data-filter="creative">创意工具</button>
+                <button class="filter-btn" data-filter="automation">自动化</button>
+            </div>
+
+            <div class="projects-grid">
+                <!-- 项目1：老年用药提醒 -->
+                <div class="project-card" data-category="health automation">
+                    <div class="project-header">
+                        <div class="project-icon">💊</div>
+                        <div>
+                            <h3>老年用药提醒应用 — V3.0</h3>
+                            <span class="project-meta">独立开发 · 2025年至今 · 持续迭代</span>
+                        </div>
+                    </div>
+                    <p class="project-desc">
+                        面向老年人群体的健康管理Web应用，关注老年人数字鸿沟问题。
+                    </p>
+                    <div class="project-tech">
+                        <span>HTML5</span>
+                        <span>CSS3</span>
+                        <span>JavaScript</span>
+                        <span>Web Speech API</span>
+                        <span>LocalStorage</span>
+                    </div>
+                    <div class="project-features">
+                        <ul>
+                            <li>🗂️ 用药管理：支持多药品添加、用药时间提醒、服药记录追踪</li>
+                            <li>🎙️ 语音交互：集成Web Speech API，支持语音播报与输入</li>
+                            <li>♿ 无障碍设计：大字体、高对比度，符合WCAG 2.1标准</li>
+                            <li>📊 数据可视化：用药依从性统计图表</li>
+                            <li>📚 健康课程追踪：学习进度管理</li>
+                            <li>📦 药品库存管理：低库存预警</li>
+                        </ul>
+                    </div>
+                    <div class="project-iteration">
+                        <strong>迭代记录：</strong>V1.0 → V2.0（语音）→ V3.0（完整健康管理）
+                    </div>
+                </div>
+
+                <!-- 项目2：李白AI Agent -->
+                <div class="project-card" data-category="ai creative">
+                    <div class="project-header">
+                        <div class="project-icon">🏮</div>
+                        <div>
+                            <h3>李白 AI Agent — 古风诗词对话系统</h3>
+                            <span class="project-meta">独立开发 · RAG + Flask + 古风前端</span>
+                        </div>
+                    </div>
+                    <p class="project-desc">
+                        基于RAG检索增强生成的AI对话系统，以"李白"为人格，提供诗词创作与古风对话体验。
+                    </p>
+                    <div class="project-tech">
+                        <span>Python</span>
+                        <span>Flask</span>
+                        <span>RAG（向量检索）</span>
+                        <span>JavaScript</span>
+                        <span>古风UI</span>
+                    </div>
+                    <div class="project-features">
+                        <ul>
+                            <li>📜 诗词知识库：收录85首李白诗词，支持语义检索</li>
+                            <li>✍️ 原创诗词创作：调用LLM API，生成李白风格诗词</li>
+                            <li>💬 20话题聊天系统：思乡、饮酒、友情、山水等</li>
+                            <li>📚 唐朝百科RAG：7大分类作为第二知识源</li>
+                            <li>🎨 古风UI设计：沉浸式古风交互界面</li>
+                        </ul>
+                    </div>
+                    <div class="project-iteration">
+                        <strong>当前进度：</strong>Task #17 趣味性增强与最终测试验证阶段
+                    </div>
+                </div>
+
+                <!-- 项目3：废柴仙帝AI漫剧 -->
+                <div class="project-card" data-category="creative">
+                    <div class="project-header">
+                        <div class="project-icon">🎬</div>
+                        <div>
+                            <h3>《废柴仙帝》AI漫剧 — 后期制作</h3>
+                            <span class="project-meta">独立项目 · AI辅助创作</span>
+                        </div>
+                    </div>
+                    <p class="project-desc">
+                        利用AI工具辅助生成漫剧内容，负责后期合成与最终呈现。
+                    </p>
+                    <div class="project-features">
+                        <ul>
+                            <li>已完成5个场景的视频素材AI生成</li>
+                            <li>后期合成中：转场特效设计、字幕排版、BGM配乐整合</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 自动化项目 -->
+            <h3 class="subsection-title">🤖 自动化项目</h3>
+            <div class="projects-grid">
+                <div class="project-card" data-category="automation">
+                    <div class="project-header">
+                        <div class="project-icon">🎨</div>
+                        <div>
+                            <h3>每日美术知识自动推送</h3>
+                            <span class="project-meta">Python自动化 · 2025年至今</span>
+                        </div>
+                    </div>
+                    <ul>
+                        <li>定时抓取/生成美术知识内容，自动推送</li>
+                        <li>内容同步至 <strong>Obsidian</strong> 个人知识库与 <strong>IMA知识库</strong></li>
+                        <li>已续期IMA API，保障服务持续运行</li>
+                    </ul>
+                </div>
+
+                <div class="project-card" data-category="automation">
+                    <div class="project-header">
+                        <div class="project-icon">📖</div>
+                        <div>
+                            <h3>CET-A 词汇每日推送</h3>
+                            <span class="project-meta">Python自动化</span>
+                        </div>
+                    </div>
+                    <ul>
+                        <li>每日自动推送CET-A词汇，支持复习提醒</li>
+                        <li>结合自动化脚本，零手动操作</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 获奖经历 -->
+        <section id="awards" class="section">
+            <div class="section-badge">04</div>
+            <h2 class="section-title">🏅 获奖经历</h2>
+            <div class="table-container">
+                <table class="awards-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>组织单位</th>
+                            <th>活动名称</th>
+                            <th>奖项</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025年10月</td>
+                            <td>长沙师范学院美术与设计学院</td>
+                            <td>"笔绘中国红，情寄山河美"绘画活动</td>
+                            <td class="award-highlight">一等奖</td>
+                        </tr>
+                        <tr>
+                            <td>2025年11月</td>
+                            <td>长沙师范学院美术与设计学院</td>
+                            <td>"悦动校园，绳彩飞扬"跳绳比赛（个人赛）</td>
+                            <td>二等奖</td>
+                        </tr>
+                        <tr>
+                            <td>2025年11月</td>
+                            <td>长沙师范学院美术与设计学院</td>
+                            <td>"新生视角：初遇长师"摄影比赛，作品《遇见》</td>
+                            <td>二等奖</td>
+                        </tr>
+                        <tr>
+                            <td>2025年10月29日</td>
+                            <td>长沙师范学院美术与设计学院</td>
+                            <td>"黏土寄情，心愿传递"10·10世界精神卫生日主题明信片活动</td>
+                            <td>优秀奖</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 教育背景 -->
+        <section id="education" class="section">
+            <div class="section-badge">05</div>
+            <h2 class="section-title">🎓 教育背景</h2>
+            <div class="education-card">
+                <h3>长沙师范学院</h3>
+                <p class="education-meta">美术与设计学院 · 美术学专业 · 2025级（大一）</p>
+                <p class="education-location">📍 湖南长沙</p>
+                <div class="education-courses">
+                    <strong>主修课程：</strong>
+                    <span>素描</span>
+                    <span>色彩</span>
+                    <span>构成基础</span>
+                    <span>美术史</span>
+                    <span>名画鉴赏</span>
+                    <span>设计基础</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 自我评价 -->
+        <section class="section">
+            <div class="section-badge">06</div>
+            <h2 class="section-title">💭 自我评价</h2>
+            <div class="card quote-card">
+                <p class="quote-text">
+                    "我相信技术不该是冷冰冰的代码，而应该是有温度的工具。"
+                </p>
+                <p>
+                    美术训练让我对"美"有敏感度，开发实践让我有把想法变成产品的能力。目前仍处于快速学习阶段，但已经有了从0到1完成项目的经验。期待做出一款<strong>真正能帮助到某群人</strong>的作品。
+                </p>
+            </div>
+        </section>
+
+        <!-- 最新动态 -->
+        <section class="section" id="news">
+            <div class="section-badge">07</div>
+            <h2 class="section-title">📅 最新动态</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-date">2026.06</div>
+                    <div class="timeline-content">
+                        <h4>老年用药提醒应用 V3.0 开发中</h4>
+                        <p>完善健康管理体系，加入数据可视化与课程追踪功能</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2026.05</div>
+                    <div class="timeline-content">
+                        <h4>李白 AI Agent 最终测试阶段</h4>
+                        <p>Task #17 趣味性增强与最终测试验证，准备上线</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2026.04</div>
+                    <div class="timeline-content">
+                        <h4>《废柴仙帝》AI漫剧后期制作</h4>
+                        <p>5个场景视频素材AI生成完成，进入后期合成阶段</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2026.03</div>
+                    <div class="timeline-content">
+                        <h4>每日美术知识自动推送系统上线</h4>
+                        <p>Python自动化脚本部署，内容同步至Obsidian与IMA知识库</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 联系方式 -->
+        <section id="contact" class="section">
+            <div class="section-badge">08</div>
+            <h2 class="section-title">📮 联系方式</h2>
+            <div class="contact-card">
+                <div class="contact-item">
+                    <span class="contact-icon">📞</span>
+                    <span>182-2979-1531</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">📧</span>
+                    <a href="mailto:2868349407@qq.com">2868349407@qq.com</a>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">📍</span>
+                    <span>湖南长沙</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">💻</span>
+                    <a href="https://github.com/suke" target="_blank">GitHub</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <p>© 2026 粟可 · 基于 <a href="https://pages.github.com/" target="_blank">GitHub Pages</a> 构建</p>
+        <p class="footer-update">最后更新：2026年6月</p>
+        <a href="#about" class="back-to-top">↑ 返回顶部</a>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
