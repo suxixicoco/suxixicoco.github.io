@@ -33,24 +33,19 @@
     background: linear-gradient(180deg, #0a0a1a 0%, #1a0a2e 100%);
   }
 
+  /* ---- responsive helpers ---- */
+  /* In landscape: vmin=vh (short side). In portrait: vmin=vw.
+     Using vmin ensures fonts scale with the SMALLER dimension,
+     so content never overflows the game-wrap container. */
+
   #game-wrap {
     position: relative;
-    width: 100%;
-    height: 100%;
-    max-width: 100vh;
-    max-height: 100vw;
-    aspect-ratio: 16 / 9;
-    margin: auto;
+    /* Fill as much screen as possible while keeping 16:9 */
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
     overflow: hidden;
     background: #0a0a1a;
     box-shadow: 0 0 40px rgba(80, 0, 120, 0.3);
-  }
-
-  @media (orientation: portrait) {
-    #game-wrap {
-      max-width: 100vw;
-      max-height: 56.25vw;
-    }
   }
 
   canvas {
@@ -73,6 +68,9 @@
     text-align: center;
     pointer-events: none;
     z-index: 10;
+    padding: 12px 8px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .overlay.active {
@@ -85,18 +83,18 @@
 
   /* Start screen */
   .title-main {
-    font-size: clamp(14px, 4vw, 32px);
+    font-size: clamp(13px, min(4vw, 5.5vmin), 32px);
     color: #e94560;
     text-shadow: 3px 3px 0 #1a1a2e, 6px 6px 0 rgba(0,0,0,0.3);
-    margin-bottom: 8px;
+    margin-bottom: 4px;
     letter-spacing: 2px;
     animation: titleFloat 2s ease-in-out infinite;
   }
 
   .title-sub {
-    font-size: clamp(8px, 1.8vw, 14px);
+    font-size: clamp(7px, min(1.8vw, 2.2vmin), 14px);
     color: #8a8aaa;
-    margin-bottom: 32px;
+    margin-bottom: 16px;
     letter-spacing: 1px;
   }
 
@@ -107,17 +105,17 @@
 
   .btn {
     font-family: inherit;
-    font-size: clamp(8px, 1.8vw, 14px);
+    font-size: clamp(8px, min(1.8vw, 2.2vmin), 14px);
     color: #fff;
     background: #e94560;
     border: none;
-    padding: 14px 32px;
+    padding: 10px 24px;
     cursor: pointer;
     letter-spacing: 1px;
     box-shadow: 0 4px 0 #8a1a30, 0 6px 12px rgba(0,0,0,0.4);
     transition: transform 0.08s, box-shadow 0.08s;
     pointer-events: auto;
-    margin-top: 8px;
+    margin-top: 6px;
   }
 
   .btn:active {
@@ -128,18 +126,18 @@
   /* Difficulty buttons */
   .diff-row {
     display: flex;
-    gap: 10px;
-    margin-top: 6px;
-    margin-bottom: 6px;
+    gap: 6px;
+    margin-top: 4px;
+    margin-bottom: 4px;
     flex-wrap: wrap;
     justify-content: center;
   }
 
   .diff-btn {
     font-family: inherit;
-    font-size: clamp(8px, 1.6vw, 13px);
+    font-size: clamp(7px, min(1.6vw, 2vmin), 13px);
     border: none;
-    padding: 12px 18px;
+    padding: 8px 12px;
     cursor: pointer;
     letter-spacing: 1px;
     transition: transform 0.08s, filter 0.08s;
@@ -201,37 +199,38 @@
   }
 
   .diff-desc {
-    font-size: clamp(7px, 1.3vw, 10px);
+    font-size: clamp(6px, min(1.3vw, 1.6vmin), 10px);
     color: #8a8aaa;
-    margin-top: 8px;
-    margin-bottom: 6px;
-    line-height: 1.6;
-    min-height: 2.4em;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    line-height: 1.5;
+    min-height: 1.6em;
   }
 
   .start-row {
-    margin-top: 10px;
+    margin-top: 6px;
   }
 
   .hud-diff {
     position: absolute;
-    top: 12px;
+    top: 10px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 5;
     font-family: inherit;
-    font-size: clamp(7px, 1.4vw, 11px);
+    font-size: clamp(6px, min(1.4vw, 1.7vmin), 11px);
     color: #8a8aaa;
     text-shadow: 1px 1px 0 #000;
     letter-spacing: 1px;
     pointer-events: none;
+    white-space: nowrap;
   }
 
   .hint {
-    font-size: clamp(7px, 1.4vw, 11px);
+    font-size: clamp(6px, min(1.4vw, 1.7vmin), 11px);
     color: #5a5a7a;
-    margin-top: 20px;
-    line-height: 1.8;
+    margin-top: 12px;
+    line-height: 1.6;
   }
 
   /* HUD */
@@ -242,38 +241,40 @@
     right: 0;
     display: flex;
     justify-content: space-between;
-    padding: 12px 16px;
+    padding: 8px 12px;
     z-index: 5;
     pointer-events: none;
   }
 
   .hud-box {
-    font-size: clamp(8px, 1.8vw, 14px);
+    font-size: clamp(7px, min(1.8vw, 2.2vmin), 14px);
     color: #fff;
     text-shadow: 2px 2px 0 #000;
     letter-spacing: 1px;
   }
 
   .hud-label {
-    font-size: clamp(6px, 1.2vw, 9px);
+    font-size: clamp(5px, min(1.2vw, 1.5vmin), 9px);
     color: #8a8aaa;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
     text-shadow: 1px 1px 0 #000;
   }
 
   /* Game Over */
   .go-title {
-    font-size: clamp(12px, 3.5vw, 28px);
+    font-size: clamp(11px, min(3.5vw, 4.5vmin), 28px);
     color: #e94560;
     text-shadow: 3px 3px 0 #1a1a2e;
-    margin-bottom: 16px;
+    margin-bottom: 10px;
     letter-spacing: 2px;
   }
 
   .go-score-row {
     display: flex;
-    gap: 32px;
-    margin-bottom: 28px;
+    gap: clamp(12px, 3vmin, 32px);
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .go-score-box {
@@ -281,22 +282,22 @@
   }
 
   .go-score-val {
-    font-size: clamp(14px, 3vw, 24px);
+    font-size: clamp(12px, min(3vw, 3.5vmin), 24px);
     color: #fff;
     text-shadow: 2px 2px 0 #000;
   }
 
   .go-score-lbl {
-    font-size: clamp(7px, 1.3vw, 10px);
+    font-size: clamp(6px, min(1.3vw, 1.6vmin), 10px);
     color: #8a8aaa;
-    margin-top: 6px;
+    margin-top: 4px;
   }
 
   .new-record {
-    font-size: clamp(8px, 1.6vw, 12px);
+    font-size: clamp(7px, min(1.6vw, 2vmin), 12px);
     color: #ffd700;
     text-shadow: 1px 1px 0 #000;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     animation: blink 0.5s steps(2) infinite;
   }
 
@@ -310,7 +311,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-size: clamp(10px, 2.5vw, 18px);
+    font-size: clamp(9px, min(2.5vw, 3vmin), 18px);
     color: #fff;
     text-shadow: 2px 2px 0 #000;
     z-index: 5;
@@ -320,30 +321,30 @@
   /* Sound toggle */
   #sound-btn {
     position: absolute;
-    bottom: 12px;
-    right: 12px;
+    bottom: 8px;
+    right: 8px;
     z-index: 6;
     font-family: inherit;
-    font-size: clamp(8px, 1.6vw, 12px);
+    font-size: clamp(7px, min(1.6vw, 2vmin), 12px);
     background: rgba(30, 20, 50, 0.7);
     color: #aaaacc;
     border: 1px solid #3a2a5a;
-    padding: 6px 10px;
+    padding: 5px 8px;
     cursor: pointer;
     pointer-events: auto;
   }
 
   #music-btn {
     position: absolute;
-    bottom: 12px;
-    left: 12px;
+    bottom: 8px;
+    left: 8px;
     z-index: 6;
     font-family: inherit;
-    font-size: clamp(8px, 1.6vw, 12px);
+    font-size: clamp(7px, min(1.6vw, 2vmin), 12px);
     background: rgba(30, 20, 50, 0.7);
     color: #aaaacc;
     border: 1px solid #3a2a5a;
-    padding: 6px 10px;
+    padding: 5px 8px;
     cursor: pointer;
     pointer-events: auto;
   }
@@ -374,14 +375,14 @@
   }
 
   .combo-num {
-    font-size: clamp(16px, 4vw, 32px);
+    font-size: clamp(14px, min(4vw, 5vmin), 32px);
     color: #f0a500;
     text-shadow: 2px 2px 0 #000, 0 0 12px rgba(240,165,0,0.5);
     letter-spacing: 1px;
   }
 
   .combo-label {
-    font-size: clamp(7px, 1.4vw, 11px);
+    font-size: clamp(6px, min(1.4vw, 1.8vmin), 11px);
     color: #ffd700;
     text-shadow: 1px 1px 0 #000;
     margin-top: 2px;
@@ -391,18 +392,18 @@
   /* Beat pulse indicator */
   #beat-pulse {
     position: absolute;
-    top: 12px;
+    top: 8px;
     left: 50%;
     transform: translateX(-50%);
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: #e94560;
     z-index: 5;
     opacity: 0.3;
     transition: opacity 0.05s;
     pointer-events: none;
-    margin-top: 20px;
+    margin-top: 14px;
   }
 
   #beat-pulse.beat {
@@ -414,7 +415,7 @@
   .float-text {
     position: absolute;
     font-family: inherit;
-    font-size: clamp(8px, 1.8vw, 14px);
+    font-size: clamp(7px, min(1.8vw, 2.2vmin), 14px);
     pointer-events: none;
     z-index: 6;
     animation: floatUp 0.8s ease-out forwards;
@@ -498,7 +499,7 @@
           <div class="go-score-lbl">最高</div>
         </div>
         <div class="go-score-box">
-          <div class="go-score-val" id="final-diff" style="font-size:clamp(10px,2.2vw,16px)">简单</div>
+          <div class="go-score-val" id="final-diff" style="font-size:clamp(9px,min(2.2vw,2.6vmin),16px)">简单</div>
           <div class="go-score-lbl">难度</div>
         </div>
       </div>
