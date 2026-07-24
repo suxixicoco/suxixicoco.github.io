@@ -679,7 +679,7 @@ const diffButtons = document.querySelectorAll('.diff-btn');
 
 // ---- Game constants ----
 const GROUND_Y = 228;       // top of ground band
-const PLAYER_X = 80;        // fixed x position of player
+const PLAYER_X = 110;       // fixed x position of player
 const GRAVITY = 0.55;
 const JUMP_VEL = -9.5;
 const DOUBLE_JUMP_VEL = -7.5;
@@ -693,7 +693,7 @@ const DIFFICULTIES = {
     labelEn: 'EASY',
     baseSpeed: 2.4,
     maxSpeed: 5.5,
-    speedGrowth: 0.0004,
+    speedGrowth: 0.00022,
     gapMul: 1.35,        // 障碍间距更大
     birdChance: 0.05,    // 鸟出现概率低
     doubleCactusChance: 0.04,
@@ -702,23 +702,23 @@ const DIFFICULTIES = {
   hard: {
     label: '困难',
     labelEn: 'HARD',
-    baseSpeed: 3.4,
-    maxSpeed: 8.8,
-    speedGrowth: 0.0010,
-    gapMul: 1.0,
-    birdChance: 0.1,
-    doubleCactusChance: 0.1,
+    baseSpeed: 3.2,
+    maxSpeed: 8.0,
+    speedGrowth: 0.0008,
+    gapMul: 1.1,
+    birdChance: 0.08,
+    doubleCactusChance: 0.08,
     desc: '中速递增 · 障碍更密',
   },
   hell: {
     label: '地狱',
     labelEn: 'HELL',
-    baseSpeed: 4.6,
-    maxSpeed: 11.5,
-    speedGrowth: 0.0018,
-    gapMul: 0.78,        // 障碍间距更小
-    birdChance: 0.16,
-    doubleCactusChance: 0.14,
+    baseSpeed: 4.2,
+    maxSpeed: 10.0,
+    speedGrowth: 0.0014,
+    gapMul: 0.88,        // 障碍间距更小
+    birdChance: 0.12,
+    doubleCactusChance: 0.10,
     desc: '极速起步 · 密集障碍 · 挑战极限',
   },
 };
@@ -1858,6 +1858,8 @@ function startGame() {
   player.animTimer = 0;
   obstacles = [];
   particles = [];
+  souls = [];
+  clearBubble();
   nextObstacleDist = 80;
   comboCount = 0;
   comboNoteIndex = 0;
@@ -1922,6 +1924,9 @@ function gameOver() {
   sfxComboBreak();
   hideCombo();
   spawnHitParticles(PLAYER_X + 7, player.y + 10);
+  showBubble('dead');
+  spawnSouls(PLAYER_X + 7, player.y + 2);
+  triggerShake(4, 15);
 
   const finalScore = Math.floor(score);
   elFinalScore.textContent = finalScore;
@@ -2028,10 +2033,24 @@ function update() {
       return;
     }
 
+    // Panic: obstacle very close and would collide vertically
+    if (!obs.passed && bubble.type !== 'dead') {
+      var dx = obs.x - (PLAYER_X + player.w);
+      if (dx > -8 && dx < 22) {
+        var ph0 = playerHitbox();
+        var oh0 = obstacleHitbox(obs);
+        // Vertical overlap means danger
+        if (ph0.y + ph0.h > oh0.y + 1 && ph0.y < oh0.y + oh0.h - 1) {
+          showBubble('panic');
+        }
+      }
+    }
+
     // Obstacle pass detection: obstacle crossed behind player without collision
     if (!obs.passed && prevX + obs.w > PLAYER_X && obs.x + obs.w <= PLAYER_X) {
       obs.passed = true;
       sfxObstaclePass();
+      showBubble('happy');
     }
 
     // Remove off-screen
@@ -2332,6 +2351,141 @@ function drawParticles() {
   ctx.globalAlpha = 1;
 }
 
+// ---- Bubble system (emoticon above player) ----
+let bubble = { type: '', text: '', timer: 0, maxTimer: 0 };
+let bubbleCooldown = 0; // cooldown frames before next happy/panic can show
+
+const BUBBLE_DATA = {
+  happy:  { text: '^o^/',  time: 55 },
+  panic:  { text: '>o<',   time: 20 },
+  dead:   { text: 'x_x',    time: 9999 },
+};
+
+function showBubble(type) {
+  const d = BUBBLE_DATA[type];
+  if (!d) return;
+  // Don't override dead with lower-priority types
+  if (bubble.type === 'dead') return;
+  // happy & panic respect cooldown (dead always shows)
+  if (type === 'happy' || type === 'panic') {
+    if (bubbleCooldown > 0) return;
+    // 50% chance to skip even when not on cooldown — not every time
+    if (Math.random() < 0.5) return;
+    bubbleCooldown = 240; // ~4s cooldown
+  }
+  bubble.type = type;
+  bubble.text = d.text;
+  bubble.timer = d.time;
+  bubble.maxTimer = d.time;
+}
+
+function clearBubble() {
+  bubble.type = '';
+  bubble.text = '';
+  bubble.timer = 0;
+  bubbleCooldown = 0;
+}
+
+function drawBubble() {
+  if (bubble.timer <= 0 || !bubble.text) return;
+  var px = PLAYER_X + 7;
+  var py = player.y;
+  var charW = 4;
+  var tw = bubble.text.length * charW;
+  var bw = tw + 4;
+  var bh = 8;
+  var bx = Math.floor(px - bw / 2);
+  var by = Math.floor(py - bh - 4);
+
+  // Fade out near end (except dead)
+  var alpha = 1;
+  if (bubble.type !== 'dead' && bubble.timer < 10) {
+    alpha = bubble.timer / 10;
+  }
+  ctx.globalAlpha = alpha;
+
+  // Bubble background
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.fillRect(bx, by, bw, bh);
+  // Border (dark)
+  ctx.fillStyle = 'rgba(30,25,50,0.85)';
+  ctx.fillRect(bx, by, bw, 1);
+  ctx.fillRect(bx, by + bh - 1, bw, 1);
+  ctx.fillRect(bx, by, 1, bh);
+  ctx.fillRect(bx + bw - 1, by, 1, bh);
+  // Tail (pointing down to player)
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.fillRect(Math.floor(px - 1), by + bh, 2, 2);
+  ctx.fillStyle = 'rgba(30,25,50,0.85)';
+  ctx.fillRect(Math.floor(px - 2), by + bh, 1, 1);
+  ctx.fillRect(Math.floor(px + 1), by + bh, 1, 1);
+
+  // Text
+  ctx.font = '6px "Press Start 2P", monospace';
+  ctx.fillStyle = '#2a2238';
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
+  ctx.fillText(bubble.text, bx + 2, by + 1);
+  ctx.textAlign = 'start';
+
+  ctx.globalAlpha = 1;
+
+  if (bubble.type !== 'dead') bubble.timer--;
+  if (bubbleCooldown > 0) bubbleCooldown--;
+}
+
+// ---- Soul particles (death effect) ----
+let souls = [];
+
+function spawnSouls(x, y) {
+  // Only one soul, floating slowly upward into the sky
+  souls.push({
+    x: x,
+    y: y,
+    vx: (Math.random() - 0.5) * 0.2,
+    vy: -0.8,
+    life: 320,
+    maxLife: 320,
+    phase: Math.random() * Math.PI * 2,
+    size: 1, // grows over time
+  });
+}
+
+function updateSouls() {
+  for (var i = souls.length - 1; i >= 0; i--) {
+    var s = souls[i];
+    s.x += s.vx + Math.sin(s.phase + (s.maxLife - s.life) * 0.04) * 0.4;
+    s.y += s.vy;
+    s.vy -= 0.002;
+    // Gradually grow bigger as it floats up
+    s.size = 1 + (s.maxLife - s.life) / 100;
+    s.life--;
+    if (s.life <= 0) souls.splice(i, 1);
+  }
+}
+
+function drawSouls() {
+  for (var i = 0; i < souls.length; i++) {
+    var s = souls[i];
+    var alpha = Math.min(1, s.life / 40) * 0.85;
+    ctx.globalAlpha = alpha;
+    var sz = s.size || 1;
+    // Ghost body (little spirit) — scales with size
+    ctx.fillStyle = '#d8e0f8';
+    ctx.fillRect(Math.floor(s.x - 2 * sz), Math.floor(s.y - 2 * sz), Math.ceil(5 * sz), Math.ceil(4 * sz));
+    ctx.fillRect(Math.floor(s.x - 1 * sz), Math.floor(s.y - 3 * sz), Math.ceil(3 * sz), Math.ceil(1 * sz));
+    // Wavy bottom
+    ctx.fillRect(Math.floor(s.x - 2 * sz), Math.floor(s.y + 2 * sz), Math.ceil(1 * sz), Math.ceil(1 * sz));
+    ctx.fillRect(Math.floor(s.x), Math.floor(s.y + 2 * sz), Math.ceil(1 * sz), Math.ceil(1 * sz));
+    ctx.fillRect(Math.floor(s.x + 2 * sz), Math.floor(s.y + 2 * sz), Math.ceil(1 * sz), Math.ceil(1 * sz));
+    // Eyes (dark dots)
+    ctx.fillStyle = '#445566';
+    ctx.fillRect(Math.floor(s.x - 1 * sz), Math.floor(s.y - 1 * sz), Math.ceil(1 * sz), Math.ceil(1 * sz));
+    ctx.fillRect(Math.floor(s.x + 1 * sz), Math.floor(s.y - 1 * sz), Math.ceil(1 * sz), Math.ceil(1 * sz));
+  }
+  ctx.globalAlpha = 1;
+}
+
 // ---- Screen shake ----
 let shakeIntensity = 0;
 let shakeTime = 0;
@@ -2359,6 +2513,8 @@ function render() {
   drawPlayer();
   drawGround();
   drawParticles();
+  drawSouls();
+  drawBubble();
 
   // Speed lines at high speed (阈值随难度调整)
   const speedLineThreshold = Math.max(4.5, getBaseSpeed() + 1.5);
@@ -2380,6 +2536,8 @@ function loop() {
   if (state === 'playing') {
     update();
   }
+  // Souls keep floating even after game over
+  updateSouls();
   // Always render (even when paused, to show frozen frame)
   if (state !== 'menu') {
     render();
