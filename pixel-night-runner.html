@@ -1681,24 +1681,32 @@ function initBackground() {
   bgStars = [];
   for (let i = 0; i < 40; i++) bgStars.push(spawnStar());
 
-  // Far mountains (low, dark)
+  // Far mountains — varied height & spacing, faded color (虚)
   bgMountainsFar = [];
   let mx = 0;
   while (mx < W + 100) {
-    const mw = 60 + Math.random() * 80;
-    const mh = 25 + Math.random() * 20;
+    const mw = 50 + Math.random() * 100;
+    // 有高有低: 30%矮丘(15-25), 50%中等(25-45), 20%高峰(45-60)
+    const r = Math.random();
+    const mh = r < 0.3 ? 15 + Math.random() * 10
+             : r < 0.8 ? 25 + Math.random() * 20
+             : 45 + Math.random() * 15;
     bgMountainsFar.push({ x: mx, w: mw, h: mh });
-    mx += mw * 0.6;
+    // 有疏有密: 随机间距
+    mx += mw * (0.5 + Math.random() * 0.7);
   }
 
-  // Near mountains (taller, slightly lighter)
+  // Near mountains — taller, more solid color (实)
   bgMountainsNear = [];
   mx = -20;
   while (mx < W + 100) {
-    const mw = 50 + Math.random() * 60;
-    const mh = 35 + Math.random() * 25;
+    const mw = 40 + Math.random() * 80;
+    const r = Math.random();
+    const mh = r < 0.25 ? 25 + Math.random() * 12
+             : r < 0.7 ? 37 + Math.random() * 22
+             : 55 + Math.random() * 20;
     bgMountainsNear.push({ x: mx, w: mw, h: mh });
-    mx += mw * 0.5;
+    mx += mw * (0.4 + Math.random() * 0.6);
   }
 
   // Ground decor (small rocks / tufts)
@@ -2061,13 +2069,16 @@ function update() {
   for (const m of bgMountainsFar) {
     m.x -= speed * 0.15;
   }
-  // recycle far mountains
+  // recycle far mountains — varied height & spacing
   while (bgMountainsFar.length > 0 && bgMountainsFar[0].x + bgMountainsFar[0].w < 0) {
     const old = bgMountainsFar.shift();
     const last = bgMountainsFar[bgMountainsFar.length - 1];
-    old.x = last.x + last.w * 0.6;
-    old.w = 60 + Math.random() * 80;
-    old.h = 25 + Math.random() * 20;
+    old.w = 50 + Math.random() * 100;
+    const r = Math.random();
+    old.h = r < 0.3 ? 15 + Math.random() * 10
+           : r < 0.8 ? 25 + Math.random() * 20
+           : 45 + Math.random() * 15;
+    old.x = last.x + last.w * (0.5 + Math.random() * 0.7);
     bgMountainsFar.push(old);
   }
   for (const m of bgMountainsNear) {
@@ -2076,9 +2087,12 @@ function update() {
   while (bgMountainsNear.length > 0 && bgMountainsNear[0].x + bgMountainsNear[0].w < 0) {
     const old = bgMountainsNear.shift();
     const last = bgMountainsNear[bgMountainsNear.length - 1];
-    old.x = last.x + last.w * 0.5;
-    old.w = 50 + Math.random() * 60;
-    old.h = 35 + Math.random() * 25;
+    old.w = 40 + Math.random() * 80;
+    const r = Math.random();
+    old.h = r < 0.25 ? 25 + Math.random() * 12
+           : r < 0.7 ? 37 + Math.random() * 22
+           : 55 + Math.random() * 20;
+    old.x = last.x + last.w * (0.4 + Math.random() * 0.6);
     bgMountainsNear.push(old);
   }
   for (const d of bgGroundDecor) {
@@ -2131,13 +2145,13 @@ function drawBackground() {
   // Clouds
   drawClouds();
 
-  // Far mountains — silhouette picks up sky tint
-  const mFar = lerpRGB([10, 5, 25], sky.bot, 0.35);
+  // Far mountains — faded color (虚), more sky tint blended in
+  const mFar = lerpRGB([10, 5, 25], sky.bot, 0.6);
   for (const m of bgMountainsFar) {
     drawMountain(m.x, GROUND_Y, m.w, m.h, rgb(mFar));
   }
-  // Near mountains
-  const mNear = lerpRGB([20, 10, 40], sky.bot, 0.5);
+  // Near mountains — solid color (实), less sky tint
+  const mNear = lerpRGB([20, 10, 40], sky.bot, 0.25);
   for (const m of bgMountainsNear) {
     drawMountain(m.x, GROUND_Y, m.w, m.h, rgb(mNear));
   }
@@ -2213,11 +2227,11 @@ function drawClouds() {
 
 function drawMountain(x, baseY, w, h, color) {
   ctx.fillStyle = color;
-  // simple triangular pixel mountain
+  // triangular pixel mountain — peak at top, wide base at bottom
   const peakX = x + w / 2;
   for (let py = 0; py < h; py++) {
-    const ratio = py / h;
-    const halfW = (w / 2) * (1 - ratio);
+    const ratio = py / h;             // 0 at peak (top) → 1 at base (bottom)
+    const halfW = (w / 2) * ratio;   // narrow at top, wide at bottom
     const sx = Math.floor(peakX - halfW);
     const ex = Math.floor(peakX + halfW);
     ctx.fillRect(sx, baseY - h + py, ex - sx, 1);
@@ -2230,7 +2244,7 @@ function drawMountain(x, baseY, w, h, color) {
     const capH = 4;
     for (let py = 0; py < capH; py++) {
       const ratio = py / h;
-      const halfW = (w / 2) * (1 - ratio);
+      const halfW = (w / 2) * ratio;
       ctx.fillRect(Math.floor(peakX - halfW), baseY - h + py, Math.floor(halfW * 2), 1);
     }
   }
