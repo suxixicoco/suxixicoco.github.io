@@ -425,9 +425,97 @@
     0% { transform: translateY(0); opacity: 1; }
     100% { transform: translateY(-40px); opacity: 0; }
   }
+
+  /* ====== 竖屏强制横屏旋转 ====== */
+  /* 手机竖屏时，把整个游戏容器旋转 90°，填满屏幕 */
+  @media (orientation: portrait) {
+    #app {
+      display: block;
+      overflow: visible;
+      background: #0a0a1a;
+    }
+
+    #game-wrap {
+      width: 100vh;
+      height: 100vw;
+      max-width: none;
+      max-height: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+      box-shadow: none;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  /* 横屏提示浮层（竖屏时短暂显示） */
+  #rotate-hint {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 999;
+    background: rgba(10, 10, 26, 0.92);
+    border: 2px solid #e94560;
+    border-radius: 8px;
+    padding: 16px 24px;
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 0.5s;
+    font-family: inherit;
+    color: #fff;
+    display: none;
+  }
+
+  @media (orientation: portrait) {
+    #rotate-hint {
+      display: block;
+    }
+  }
+
+  #rotate-hint .rh-icon {
+    font-size: 32px;
+    animation: rotateShake 1.5s ease-in-out infinite;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  #rotate-hint .rh-text {
+    font-size: 10px;
+    color: #aaaacc;
+    letter-spacing: 1px;
+    line-height: 1.6;
+  }
+
+  #rotate-hint.fade {
+    opacity: 0;
+  }
+
+  @keyframes rotateShake {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(90deg); }
+  }
+
+  /* 横屏时恢复正常布局 */
+  @media (orientation: landscape) {
+    #rotate-hint {
+      display: none !important;
+    }
+  }
 </style>
 </head>
 <body>
+<!-- 竖屏旋转提示 -->
+<div id="rotate-hint">
+  <span class="rh-icon">📱</span>
+  <div class="rh-text">横屏体验更佳<br>建议旋转手机</div>
+</div>
 <div id="app">
   <div id="game-wrap">
     <canvas id="game"></canvas>
@@ -512,6 +600,48 @@
 
 <script>
 'use strict';
+
+/* ---- 竖屏横屏自适应 ---- */
+// 自动隐藏旋转提示
+var elRotateHint = document.getElementById('rotate-hint');
+var hintTimer = setTimeout(function() {
+  if (elRotateHint) elRotateHint.classList.add('fade');
+  setTimeout(function() {
+    if (elRotateHint) elRotateHint.style.display = 'none';
+  }, 600);
+}, 3500);
+
+// 尝试锁定横屏 + 全屏（需要用户交互后才能调用）
+var _oriented = false;
+function tryLockLandscape() {
+  if (_oriented) return;
+  _oriented = true;
+  // 尝试全屏
+  var el = document.documentElement;
+  if (el.requestFullscreen) {
+    el.requestFullscreen().catch(function(){});
+  } else if (el.webkitRequestFullscreen) {
+    el.webkitRequestFullscreen();
+  }
+  // 尝试锁定方向为横屏
+  if (screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock('landscape').catch(function(){});
+  }
+}
+// 首次用户交互时尝试锁定
+['touchstart', 'mousedown', 'click'].forEach(function(evt) {
+  document.addEventListener(evt, function() {
+    tryLockLandscape();
+  }, { once: true });
+});
+// 屏幕方向变化时重置提示
+window.addEventListener('orientationchange', function() {
+  setTimeout(function() {
+    if (window.matchMedia('(orientation: landscape)').matches) {
+      if (elRotateHint) elRotateHint.style.display = 'none';
+    }
+  }, 100);
+});
 
 /* ================================================================
    PIXEL NIGHT RUNNER — 像素夜跑
