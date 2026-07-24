@@ -1324,6 +1324,115 @@ const PAL_PLAYER = {
   k: PAL.p_cloak, K: PAL.p_cloak_d, e: PAL.p_eye, b: PAL.p_boot,
 };
 
+// ---- Character Customization (hidden feature: click player on menu) ----
+// Outfit color presets
+const OUTFITS = [
+  { cloak: '#e94560', cloakD: '#b01e3e', boot: '#3a2a5e' },  // red (default)
+  { cloak: '#3a7bd5', cloakD: '#1a4a8a', boot: '#1a2a4e' },  // blue
+  { cloak: '#2d8a4e', cloakD: '#1a5530', boot: '#1a3a1e' },  // green
+  { cloak: '#9b59b6', cloakD: '#6c3483', boot: '#3a1a4e' },  // purple
+  { cloak: '#f0a500', cloakD: '#b07800', boot: '#3a2a1e' },  // gold
+  { cloak: '#00d4aa', cloakD: '#008866', boot: '#1a3a3e' },  // teal
+];
+
+// Hairstyle head rows (replace top 6 rows of 20-row sprite; null = use original)
+const HAIRSTYLES = [
+  null,  // 0: short (default — original sprite)
+  // 1: spiky
+  [
+    '.o.oooooooo.o.',
+    'oohhhhhhhhooo.',
+    '.ohssssssho...',
+    '.ohsessssho...',
+    '..osssssso....',
+    '...odddddo....',
+  ],
+  // 2: long hair
+  [
+    '...oooooooo...',
+    '..ohhhhhho....',
+    'ohhssssssho...',
+    'ohhsessssho...',
+    'ohhssssssho...',
+    '..oddddddo....',
+  ],
+  // 3: cap
+  [
+    '..cccccccc....',
+    '.ccccccccccc..',
+    '..oossssoo....',
+    '..osessssso...',
+    '..osssssso....',
+    '...odddddo....',
+  ],
+];
+
+const HAIR_COLORS = ['#2a1a3e', '#8B4513', '#1a0a2e', null];
+
+let charOutfit = parseInt(localStorage.getItem('pnr_outfit') || '0', 10) % OUTFITS.length;
+let charHair = parseInt(localStorage.getItem('pnr_hair') || '0', 10) % HAIRSTYLES.length;
+
+// Build player palette with current outfit
+function getPlayerPal() {
+  const o = OUTFITS[charOutfit];
+  const pal = {
+    o: PAL.p_outline, s: PAL.p_skin, d: PAL.p_skin_d,
+    k: o.cloak, K: o.cloakD, e: PAL.p_eye, b: o.boot,
+    h: '#2a1a3e', c: o.cloakD,
+  };
+  if (charHair === 1) pal.h = '#8B4513';
+  else if (charHair === 2) pal.h = '#1a0a2e';
+  return pal;
+}
+
+// Build player sprites with current hairstyle (cached)
+let _cachedSpr = null;
+let _cacheKey = '';
+function getPlayerSprites() {
+  const key = charOutfit + ':' + charHair;
+  if (key === _cacheKey && _cachedSpr) return _cachedSpr;
+  _cacheKey = key;
+  const head = HAIRSTYLES[charHair];
+  if (!head) {
+    _cachedSpr = { runA: SPR_PLAYER_RUN_A, runB: SPR_PLAYER_RUN_B, jump: SPR_PLAYER_JUMP };
+  } else {
+    _cachedSpr = {
+      runA: head.concat(SPR_PLAYER_RUN_A.slice(6)),
+      runB: head.concat(SPR_PLAYER_RUN_B.slice(6)),
+      jump: head.concat(SPR_PLAYER_JUMP.slice(6)),
+    };
+  }
+  return _cachedSpr;
+}
+
+// Cycle character (called on menu click near player)
+function cycleCharacter() {
+  charOutfit = (charOutfit + 1) % OUTFITS.length;
+  if (charOutfit === 0) charHair = (charHair + 1) % HAIRSTYLES.length;
+  localStorage.setItem('pnr_outfit', String(charOutfit));
+  localStorage.setItem('pnr_hair', String(charHair));
+  _cacheKey = '';
+  // Sound: ascending arpeggio
+  initAudio();
+  beep(523, 0.06, 'square', 0.08);
+  setTimeout(function() { beep(659, 0.06, 'square', 0.08); }, 40);
+  setTimeout(function() { beep(784, 0.08, 'square', 0.08); }, 80);
+  // Sparkle burst at player position
+  for (var i = 0; i < 12; i++) {
+    var a = Math.random() * Math.PI * 2;
+    var sp = 1 + Math.random() * 2;
+    particles.push({
+      x: PLAYER_X + 7, y: GROUND_Y - 10,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1,
+      life: 20 + Math.random() * 15, maxLife: 35, size: 1,
+      color: ['#ffd700', '#fff', OUTFITS[charOutfit].cloak][Math.floor(Math.random() * 3)],
+    });
+  }
+}
+
+// Menu sparkle timer (subtle hint that player is interactive)
+var menuSparkleTimer = 0;
+
 // --- Cactus sprites ---
 // Small cactus (10 wide, 14 tall)
 const SPR_CACTUS_S = [
@@ -1713,6 +1822,12 @@ diffButtons.forEach(btn => {
     // 播放选择音效
     beep(440 + (currentDiff === 'easy' ? 0 : currentDiff === 'hard' ? 100 : 200), 0.06, 'square', 0.08);
   });
+});
+
+// Hidden feature: click on menu background (not buttons) to cycle character outfit/hairstyle
+elStartScreen.addEventListener('click', function(e) {
+  if (e.target.tagName === 'BUTTON') return;
+  cycleCharacter();
 });
 
 // ---- Game flow ----
@@ -2164,13 +2279,14 @@ function drawGround() {
 }
 
 function drawPlayer() {
-  let spr;
+  var sprs = getPlayerSprites();
+  var spr;
   if (!player.onGround) {
-    spr = SPR_PLAYER_JUMP;
+    spr = sprs.jump;
   } else {
-    spr = player.animFrame === 0 ? SPR_PLAYER_RUN_A : SPR_PLAYER_RUN_B;
+    spr = player.animFrame === 0 ? sprs.runA : sprs.runB;
   }
-  drawSprite(spr, PLAYER_X, player.y, PAL_PLAYER);
+  drawSprite(spr, PLAYER_X, player.y, getPlayerPal());
 }
 
 function drawObstacles() {
@@ -2286,8 +2402,27 @@ function loop() {
     }
     drawBackground();
     drawGround();
-    // draw idle player
-    drawSprite(SPR_PLAYER_RUN_A, PLAYER_X, GROUND_Y - 20, PAL_PLAYER);
+    // draw idle player (with current outfit/hairstyle)
+    var sprs = getPlayerSprites();
+    drawSprite(sprs.runA, PLAYER_X, GROUND_Y - 20, getPlayerPal());
+    // Subtle idle sparkle hint (every ~5s, 1 tiny pixel)
+    menuSparkleTimer++;
+    if (menuSparkleTimer > 300) {
+      menuSparkleTimer = 0;
+      particles.push({
+        x: PLAYER_X + 11, y: GROUND_Y - 18,
+        vx: 0, vy: -0.2,
+        life: 25, maxLife: 25, size: 1,
+        color: '#fffacd',
+      });
+    }
+    // Update + draw particles in menu
+    for (var pi = particles.length - 1; pi >= 0; pi--) {
+      var p = particles[pi];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.15; p.life--;
+      if (p.life <= 0) particles.splice(pi, 1);
+    }
+    drawParticles();
   }
 
   requestAnimationFrame(loop);
