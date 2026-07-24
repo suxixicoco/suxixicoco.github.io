@@ -901,19 +901,25 @@ let musicGain = null;
 let sfxGain = null;
 
 function initAudio() {
-  if (audioCtx) return;
-  try {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    masterGain = audioCtx.createGain();
-    masterGain.gain.value = 0.7;
-    masterGain.connect(audioCtx.destination);
-    musicGain = audioCtx.createGain();
-    musicGain.gain.value = musicOn ? 0.35 : 0;
-    musicGain.connect(masterGain);
-    sfxGain = audioCtx.createGain();
-    sfxGain.gain.value = soundOn ? 1.0 : 0;
-    sfxGain.connect(masterGain);
-  } catch (e) { /* no audio */ }
+  // First time: create AudioContext + gain nodes
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.7;
+      masterGain.connect(audioCtx.destination);
+      musicGain = audioCtx.createGain();
+      musicGain.gain.value = musicOn ? 0.35 : 0;
+      musicGain.connect(masterGain);
+      sfxGain = audioCtx.createGain();
+      sfxGain.gain.value = soundOn ? 1.0 : 0;
+      sfxGain.connect(masterGain);
+    } catch (e) { /* no audio */ }
+  }
+  // Resume if suspended (required by iOS Safari / Android Chrome)
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
 }
 
 // --- Simple beep for SFX ---
